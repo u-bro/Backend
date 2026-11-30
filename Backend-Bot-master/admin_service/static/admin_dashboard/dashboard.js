@@ -55,8 +55,12 @@
       if (!node) return;
       var total = node.querySelector('[data-stat="total"]');
       var recent = node.querySelector('[data-stat="new_24h"]');
-      if (total && typeof card.total === 'number') total.textContent = card.total;
-      if (recent && typeof card.new_24h === 'number') recent.textContent = '+' + card.new_24h + ' за 24 часа';
+      node.classList.toggle('is-unavailable', !card.available);
+      if (total) total.textContent = typeof card.total === 'number' ? card.total : '—';
+      if (recent) {
+        recent.textContent = !card.available ? 'Статистика недоступна'
+          : card.description || (typeof card.new_24h === 'number' ? '+' + card.new_24h + ' за 24 часа' : 'Статистика недоступна');
+      }
     });
     Object.keys(data.attention).forEach(function (key) {
       var node = root.querySelector('[data-attention="' + CSS.escape(key) + '"]');

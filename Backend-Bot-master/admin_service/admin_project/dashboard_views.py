@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from admin_commission_payments.models import CommissionPayment
+from admin_driver_locations.models import DriverLocation
 from admin_drivers.models import DriverProfile
 from admin_push_notifications.models import AdminPushNotification
 from admin_rides.models import Ride
@@ -86,6 +87,22 @@ def _can_view_model(request, model):
 
 def _snapshot(request):
     cards = dashboard_entity_cards(request)
+    online_count = safe_count(
+        DriverLocation.objects.filter(status="online").values("driver_profile_id").distinct()
+    )
+    cards.insert(0, {
+        "key": "drivers_online",
+        "label": "Водители онлайн",
+        "icon": "fas fa-signal",
+        "url": (
+            reverse("admin:admin_driver_locations_driverlocation_changelist") + "?status__exact=online"
+            if _can_view_model(request, DriverLocation) else None
+        ),
+        "total": online_count,
+        "new_24h": None,
+        "description": "Свободны и принимают заказы",
+        "available": online_count is not None,
+    })
     unread = _unread_support_counts()
     attention = {
         "moderation_queue": safe_count(DriverProfile.objects.filter(status__in=DRIVER_QUEUE_STATUSES)),

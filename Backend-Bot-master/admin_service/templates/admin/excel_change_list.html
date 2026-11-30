@@ -1,0 +1,10 @@
+{% extends "admin/entity_stats_change_list.html" %}
+
+{% block object-tools-items %}
+  {% if excel_export_url %}
+    <a href="{{ excel_export_url }}" class="btn btn-success" title="Выгрузить все записи с учётом поиска и фильтров">
+      Выгрузить в Excel
+    </a>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -42,7 +42,7 @@
         </div>
         <span class="ops-card__label">{{ card.label }}</span>
         <strong class="ops-card__value" data-stat="total">{% if card.total != None %}{{ card.total }}{% else %}—{% endif %}</strong>
-        <span class="ops-card__delta" data-stat="new_24h">{% if card.new_24h != None %}+{{ card.new_24h }} за 24 часа{% else %}Статистика недоступна{% endif %}</span>
+        <span class="ops-card__delta" data-stat="new_24h">{% if not card.available %}Статистика недоступна{% elif card.description %}{{ card.description }}{% elif card.new_24h != None %}+{{ card.new_24h }} за 24 часа{% else %}Статистика недоступна{% endif %}</span>
       </article>
       {% endfor %}
     </div>

@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.conf import settings
 from utils.api_client import api_client
 from utils.admin_links import user_link
+from utils.admin_export import ExcelExportAdminMixin
 from utils.admin_stats_admin import EntityStatsAdminMixin
 from utils.schema_choices import RIDE_CLASS_CHOICES
 
@@ -126,7 +127,40 @@ class DriverProfileModerationAdmin(EntityStatsAdminMixin, admin.ModelAdmin):
 
 
 @admin.register(DriverProfile)
-class DriverProfileAdmin(EntityStatsAdminMixin, admin.ModelAdmin):
+class DriverProfileAdmin(ExcelExportAdminMixin, EntityStatsAdminMixin, admin.ModelAdmin):
+    export_title = "Водители"
+    export_filename = "drivers"
+    export_fields = (
+        ("id", "Номер профиля"), ("user_id", "Номер пользователя"),
+        ("_user_phone", "Телефон"), ("last_name", "Фамилия"),
+        ("first_name", "Имя"), ("middle_name", "Отчество"),
+        ("_user_email", "Электронная почта"), ("_user_city", "Город"),
+        ("status", "Статус профиля"), ("approved", "Одобрен"),
+        ("_user_active", "Пользователь активен"),
+        ("classes_allowed", "Разрешённые классы"), ("current_class", "Текущий класс"),
+        ("experience_years", "Стаж вождения в годах"),
+        ("rating_avg", "Средний рейтинг"), ("rating_count", "Количество оценок"),
+        ("ride_count", "Количество поездок"), ("created_at", "Дата регистрации"),
+        ("approved_at", "Дата одобрения"),
+    )
+
+    def prepare_export_queryset(self, queryset):
+        from admin_users.models import User
+
+        users = User.objects.filter(id=OuterRef("user_id"))
+        return queryset.annotate(
+            _user_phone=Subquery(users.values("phone")[:1]),
+            _user_email=Subquery(users.values("email")[:1]),
+            _user_city=Subquery(users.values("city")[:1]),
+            _user_active=Subquery(users.values("is_active")[:1]),
+        )
+
+    def export_value(self, obj, field):
+        if field == "classes_allowed":
+            labels = dict(RIDE_CLASS_CHOICES)
+            return ", ".join(labels.get(value, value) for value in (obj.classes_allowed or []))
+        return super().export_value(obj, field)
+
     form = DriverProfileAdminForm
     inlines = (DriverProfileModerationInline,)
     list_display = (

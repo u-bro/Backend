@@ -92,3 +92,5 @@ ws_results/
 
 # Regression tests for support operator header encoding.
 !admin_service/admin_support/tests.py
+!/tests/test_person_name_validation.py
+!admin_service/admin_users/test_excel_export.py

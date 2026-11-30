@@ -15,11 +15,8 @@ class UserSchemaValidated(BaseSchema):
     city: str | None = Field(None, max_length=100)
     photo_url: str | None = Field(None)
 
-    @model_validator(mode="after")
-    def check_first_name_and_last_name(self):
-        if self.first_name and not self.last_name or self.last_name and not self.first_name:
-            raise ValueError('first_name and last_name must be provided together')
-        return self
+    # Names are independently optional: profile updates may send only one field.
+    # Response schemas must also accept a partially completed profile.
 
 
 class UserSchemaCreate(UserSchemaValidated):

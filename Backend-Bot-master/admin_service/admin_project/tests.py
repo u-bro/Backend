@@ -353,6 +353,15 @@ class DashboardTemplateTests(SimpleTestCase):
                     "total": 25,
                     "new_24h": 4,
                     "available": True,
+                }, {
+                    "key": "drivers_online",
+                    "label": "Водители онлайн",
+                    "icon": "fas fa-signal",
+                    "url": None,
+                    "total": 0,
+                    "new_24h": None,
+                    "description": "Свободны и принимают заказы",
+                    "available": True,
                 }],
                 "attention": {
                     "moderation_queue": 2,
@@ -381,6 +390,10 @@ class DashboardTemplateTests(SimpleTestCase):
         self.assertIn("Операционный дашборд", rendered)
         self.assertIn("Пользователи", rendered)
         self.assertIn("+4 за 24 часа", rendered)
+        self.assertIn('data-card-key="drivers_online"', rendered)
+        self.assertIn("Водители онлайн", rendered)
+        self.assertIn("Свободны и принимают заказы", rendered)
+        self.assertIn('data-stat="total">0</strong>', rendered)
         self.assertIn('data-dashboard-endpoint="/admin/dashboard/stats/"', rendered)
 
 

@@ -1,7 +1,7 @@
 from typing import Optional, Literal
 from .base import BaseSchema
 from datetime import datetime, timezone
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_validator
 from .car import CarSchema
 from .driver_moderation_info import DriverModerationInfoSchema
 from app.enum import RideClass
@@ -22,11 +22,8 @@ class DriverProfileValidated(BaseSchema):
     current_class: Optional[RIDE_CLASSES_LITERAL] = None
     current_car_id: Optional[int] = None
 
-    @model_validator(mode="after")
-    def check_first_name_and_last_name(self):
-        if self.first_name and not self.last_name or self.last_name and not self.first_name:
-            raise ValueError('first_name and last_name must be provided together')
-        return self
+    # Names are independently optional: profile updates may send only one field.
+    # Response schemas must also accept a partially completed profile.
 
 
 class DriverProfileCreate(DriverProfileValidated):
